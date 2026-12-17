@@ -17,6 +17,16 @@ def main() -> None:
     output_path = Path("/output/entry.txt")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(ENTRY + "\n", encoding="utf-8")
+
+    # Read back and verify the file matches the entry exactly, so a
+    # truncated or corrupted write fails loudly instead of silently.
+    written = output_path.read_text(encoding="utf-8")
+    if written != ENTRY + "\n":
+        raise RuntimeError(
+            f"Verification failed for {output_path}: "
+            f"expected {ENTRY + chr(10)!r}, got {written!r}"
+        )
+
     print(ENTRY)
 
 
